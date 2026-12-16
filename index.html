@@ -20,7 +20,7 @@
         <div class="bg-orange-600 text-white p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
                 <h1 class="text-2xl font-bold">BLiP - Technical Activity Report</h1>
-                <p class="text-xs text-orange-100 mt-0.5">Form Laporan Kegiatan Divisi Technical &bull; Direct Download PDF</p>
+                <p class="text-xs text-orange-100 mt-0.5">Form Laporan Kegiatan Divisi Technical &bull; Auto Sync Google Sheets &amp; PDF</p>
             </div>
             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-black/25 text-white self-start sm:self-center">
                 PT BLiP Integrator Provider
@@ -35,18 +35,14 @@
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
-                        <label class="block text-sm font-medium mb-1">Tanggal Pelaksanaan / Laporan</label>
-                        <input type="date" id="reportDate" class="w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-orange-500">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium mb-1">Judul / Area Ringkas (Nama File PDF)</label>
-                        <input type="text" id="reportTitle" placeholder="Contoh: Preventive Jl. Mastrip - Jl. Wiyung" class="w-full border rounded-md p-2 text-sm focus:outline-none focus:border-orange-500">
+                        <label class="block text-sm font-medium mb-1">Tanggal Pelaksanaan / Laporan <span class="text-red-600">*</span></label>
+                        <input type="date" id="reportDate" required class="w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-orange-500">
                     </div>
                 </div>
 
                 <div class="bg-gray-50 border rounded-lg p-4">
                     <div class="flex items-center justify-between mb-3">
-                        <label class="block text-sm font-semibold text-gray-700">Nama PIC Technical (Bisa lebih dari 1 orang)</label>
+                        <label class="block text-sm font-semibold text-gray-700">Nama PIC Technical (Bisa lebih dari 1 orang) <span class="text-red-600">*</span></label>
                         <button type="button" onclick="addPicRow()" class="text-xs font-semibold px-3 py-1.5 rounded-md bg-orange-600 text-white hover:bg-orange-700 transition cursor-pointer">
                             + Add More PIC
                         </button>
@@ -55,45 +51,88 @@
                 </div>
             </div>
 
-            <!-- BAGIAN 2: DETAIL KEGIATAN -->
+            <!-- BAGIAN 2: DETAIL KEGIATAN (1 FORM = 1 KEGIATAN) -->
             <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-orange-500 pb-2 mb-4">
+                <div class="border-b-2 border-orange-500 pb-2 mb-4">
                     <h2 class="text-lg font-bold">2. Detail Kegiatan Technical</h2>
-                    <button type="button" onclick="addActivityRow()" class="text-xs font-semibold px-3 py-1.5 rounded-md bg-gray-800 text-white hover:bg-gray-700 transition cursor-pointer">
-                        + Tambah Baris Kegiatan
-                    </button>
                 </div>
 
-                <div id="activitiesContainer" class="space-y-4"></div>
+                <div class="border rounded-lg p-4 bg-gray-50 space-y-3 shadow-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Kategori Pekerjaan <span class="text-red-600">*</span></label>
+                            <select id="actType" onchange="handleJenisChange(this)" required class="w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-orange-500">
+                                <option value="Preventive">Preventive</option>
+                                <option value="Patroli">Patroli</option>
+                                <option value="Reguler Visit">Reguler Visit</option>
+                                <option value="OTDR">OTDR</option>
+                                <option value="PM BTS/BSC/POP">PM BTS/BSC/POP</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <input type="text" id="actTypeOther" placeholder="Tulis kategori pekerjaan..." class="hidden w-full border rounded-md p-2 text-sm bg-white mt-2 focus:outline-none focus:border-orange-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Status <span class="text-red-600">*</span></label>
+                            <select id="actStatus" onchange="handleStatusChange(this)" required class="w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-orange-500">
+                                <option value="Done">Done</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal <span class="text-red-600">*</span></label>
+                            <input type="date" id="actDate" required class="w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-orange-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Deskripsi Pekerjaan <span class="text-red-600">*</span></label>
+                        <input type="text" id="actDesc" required placeholder="Contoh: Preventive Area Jl. Mastrip – Jl. Wiyung Kabel Distribusi 48C 2800 meter" class="w-full border rounded-md p-2 text-sm bg-white focus:outline-none focus:border-orange-500">
+                    </div>
+
+                    <!-- Kolom Reason muncul otomatis jika Status = Pending -->
+                    <div id="actReasonWrapper" class="hidden bg-amber-50 border border-amber-300 rounded-md p-3">
+                        <label class="block text-xs font-bold text-amber-900 mb-1">Reason (Alasan Pending) <span class="text-red-600">*</span></label>
+                        <input type="text" id="actReason" placeholder="Tuliskan kendala / alasan pekerjaan masih Pending..." class="w-full border border-amber-300 rounded-md p-2 text-sm bg-white focus:outline-none focus:border-orange-500">
+                    </div>
+                </div>
             </div>
 
             <!-- BAGIAN 3: DOKUMENTASI FOTO -->
             <div>
-                <h2 class="text-lg font-bold border-b-2 border-orange-500 pb-2 mb-4">3. Dokumentasi Foto Lapangan / Kantor</h2>
+                <h2 class="text-lg font-bold border-b-2 border-orange-500 pb-2 mb-4">3. Dokumentasi Foto Lapangan / Kantor <span class="text-red-600">*</span></h2>
 
                 <div class="flex flex-wrap items-center gap-3 mb-2">
                     <input type="file" id="docImagesInput" accept="image/*" multiple class="hidden">
                     <button type="button" onclick="document.getElementById('docImagesInput').click()" class="inline-flex items-center gap-2 py-2.5 px-4 rounded-md text-sm font-semibold bg-gray-800 text-white hover:bg-gray-700 transition cursor-pointer">
                         <span>+ Upload Foto Dokumentasi</span>
                     </button>
-                    <span id="docPhotoCount" class="text-xs text-gray-500">Belum ada foto ditambahkan (Otomatis susun 2 kolom + Summary Note di PDF)</span>
+                    <span id="docPhotoCount" class="text-xs text-gray-500">Wajib upload minimal 1 foto (Mark &amp; Tikor wajib diisi, Note opsional)</span>
                 </div>
 
                 <!-- Grid Kartu Preview Foto + Input Manual Mark, Tikor, Note -->
                 <div id="docPreviewContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4"></div>
             </div>
 
-            <!-- TOMBOL DOWNLOAD PDF LANGSUNG -->
-            <div class="pt-4 border-t flex flex-col sm:flex-row gap-3">
+            <!-- TOMBOL DOWNLOAD PDF LANGSUNG & SYNC GSHEET -->
+            <div class="pt-4 border-t space-y-2">
                 <button type="button" id="downloadPdfBtn" onclick="downloadDirectPdf()" class="w-full bg-orange-600 hover:bg-orange-700 disabled:bg-gray-400 text-white font-bold py-3.5 px-6 rounded-lg shadow-lg transition duration-200 text-lg cursor-pointer flex items-center justify-center gap-2">
                     <span id="downloadBtnText">Download Laporan PDF</span>
                 </button>
+                <p id="syncStatusMsg" class="text-xs text-center text-gray-500 hidden"></p>
             </div>
 
         </form>
     </div>
 
     <script>
+        // ==========================================
+        // KONFIGURASI GOOGLE APPS SCRIPT WEBHOOK
+        // Paste URL Web App dari Google Apps Script di bawah ini:
+        // ==========================================
+        const GSHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxeIPAj5VSMBFub5UicO8Hm_FQeugv73WalEs3WRl5C8EWmh_gX6WKqdm5pUyPWm9Ee/exec";
+
         const PIC_LIST = ["Jefri", "Ongki", "Farizi", "David", "Taufik", "Yusril", "Surono"];
 
         let docPhotos = [];
@@ -213,68 +252,10 @@
         }
 
         // ==========================================
-        // 2. TABEL KEGIATAN HANDLER
+        // 2. KEGIATAN SINGLE-FORM HANDLER
         // ==========================================
-        function addActivityRow() {
-            const container = document.getElementById('activitiesContainer');
-            const idx = container.children.length + 1;
-            const card = document.createElement('div');
-            card.className = 'activity-card border rounded-lg p-4 bg-gray-50 space-y-3 relative shadow-sm';
-
-            card.innerHTML = `
-                <div class="flex items-center justify-between border-b pb-2">
-                    <span class="activity-number text-xs font-bold uppercase tracking-wider text-orange-700">Kegiatan #${idx}</span>
-                    <button type="button" onclick="removeActivityRow(this)" class="act-del-btn text-xs font-semibold text-red-600 hover:underline cursor-pointer">
-                        Hapus Kegiatan
-                    </button>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">Kegiatan (Isi Detail Pekerjaan)</label>
-                    <input type="text" placeholder="Contoh: Preventive Area Jl. Mastrip – Jl. Wiyung Kabel Distribusi 48C 2800 meter" class="act-desc w-full border rounded-md p-2 text-sm bg-white focus:outline-none focus:border-orange-500">
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Jenis Kegiatan</label>
-                        <select onchange="handleJenisChange(this)" class="act-type w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-orange-500">
-                            <option value="Preventive">Preventive</option>
-                            <option value="Patroli">Patroli</option>
-                            <option value="Reguler Visit">Reguler Visit</option>
-                            <option value="OTDR">OTDR</option>
-                            <option value="PM BTS/BSC/POP">PM BTS/BSC/POP</option>
-                            <option value="Other">Other</option>
-                        </select>
-                        <input type="text" placeholder="Tulis jenis kegiatan..." class="act-type-other hidden w-full border rounded-md p-2 text-sm bg-white mt-2 focus:outline-none focus:border-orange-500">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Status</label>
-                        <select onchange="handleStatusChange(this)" class="act-status w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-orange-500">
-                            <option value="Done">Done</option>
-                            <option value="Pending">Pending</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Tanggal</label>
-                        <input type="date" value="${getTodayStr()}" class="act-date w-full border rounded-md p-2 text-sm bg-white cursor-pointer focus:outline-none focus:border-orange-500">
-                    </div>
-                </div>
-
-                <!-- Kolom Reason muncul otomatis jika Status = Pending -->
-                <div class="act-reason-wrapper hidden bg-amber-50 border border-amber-300 rounded-md p-3">
-                    <label class="block text-xs font-bold text-amber-900 mb-1">Reason (Alasan Pending) *</label>
-                    <input type="text" placeholder="Tuliskan kendala / alasan pekerjaan masih Pending..." class="act-reason w-full border border-amber-300 rounded-md p-2 text-sm bg-white focus:outline-none focus:border-orange-500">
-                </div>
-            `;
-
-            container.appendChild(card);
-            renumberActivityCards();
-        }
-
         function handleJenisChange(selectEl) {
-            const otherInput = selectEl.parentElement.querySelector('.act-type-other');
+            const otherInput = document.getElementById('actTypeOther');
             if (selectEl.value === 'Other') {
                 otherInput.classList.remove('hidden');
                 otherInput.focus();
@@ -285,9 +266,8 @@
         }
 
         function handleStatusChange(selectEl) {
-            const card = selectEl.closest('.activity-card');
-            const reasonWrapper = card.querySelector('.act-reason-wrapper');
-            const reasonInput = card.querySelector('.act-reason');
+            const reasonWrapper = document.getElementById('actReasonWrapper');
+            const reasonInput = document.getElementById('actReason');
             if (selectEl.value === 'Pending') {
                 reasonWrapper.classList.remove('hidden');
                 reasonInput.focus();
@@ -297,28 +277,8 @@
             }
         }
 
-        function removeActivityRow(btn) {
-            const container = document.getElementById('activitiesContainer');
-            if (container.children.length <= 1) return;
-            btn.closest('.activity-card').remove();
-            renumberActivityCards();
-        }
-
-        function renumberActivityCards() {
-            const cards = document.querySelectorAll('#activitiesContainer .activity-card');
-            cards.forEach((card, i) => {
-                card.querySelector('.activity-number').textContent = `Kegiatan #${i + 1}`;
-                const delBtn = card.querySelector('.act-del-btn');
-                if (cards.length === 1) {
-                    delBtn.classList.add('hidden');
-                } else {
-                    delBtn.classList.remove('hidden');
-                }
-            });
-        }
-
         // ==========================================
-        // 3. DOKUMENTASI FOTO (INPUT MANUAL MARK, TIKOR, NOTE)
+        // 3. DOKUMENTASI FOTO (MARK & TIKOR WAJIB, NOTE OPSIONAL)
         // ==========================================
         function compressAndReadImage(file, maxWidth = 900, maxHeight = 900) {
             return new Promise((resolve) => {
@@ -380,7 +340,7 @@
 
             if (docPhotos.length === 0) {
                 container.innerHTML = '';
-                countLabel.textContent = 'Belum ada foto ditambahkan (Otomatis susun 2 kolom + Summary Note di PDF)';
+                countLabel.textContent = 'Wajib upload minimal 1 foto (Mark & Tikor wajib diisi, Note opsional)';
                 return;
             }
 
@@ -399,26 +359,26 @@
                         <img src="${item.src}" class="max-h-44 object-contain">
                     </div>
 
-                    <!-- Field MARK (Manual) -->
+                    <!-- Field MARK (Wajib) -->
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Mark</label>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Mark <span class="text-red-600">*</span></label>
                         <input type="text" id="photo-mark-${idx}" value="${escapeHtml(item.mark)}" placeholder="Masukkan Mark..."
                                oninput="docPhotos[${idx}].mark = this.value"
                                class="w-full border rounded p-1.5 text-xs bg-white focus:outline-none focus:border-orange-500">
                     </div>
 
-                    <!-- Field TIKOR (Manual) -->
+                    <!-- Field TIKOR (Wajib) -->
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Tikor (Titik Koordinat)</label>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Tikor (Titik Koordinat) <span class="text-red-600">*</span></label>
                         <input type="text" id="photo-tikor-${idx}" value="${escapeHtml(item.tikor)}" placeholder="Masukkan titik koordinat..."
                                oninput="docPhotos[${idx}].tikor = this.value"
                                class="w-full border rounded p-1.5 text-xs bg-white focus:outline-none focus:border-orange-500">
                     </div>
 
-                    <!-- Field NOTE (Manual) -->
+                    <!-- Field NOTE (Opsional) -->
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Note</label>
-                        <textarea id="photo-note-${idx}" rows="2" placeholder="Masukkan keterangan / note..."
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Note <span class="text-gray-400 font-normal">(Opsional)</span></label>
+                        <textarea id="photo-note-${idx}" rows="2" placeholder="Masukkan keterangan / note (boleh dikosongkan)..."
                                   oninput="docPhotos[${idx}].note = this.value"
                                   class="w-full border rounded p-1.5 text-xs bg-white focus:outline-none focus:border-orange-500">${escapeHtml(item.note)}</textarea>
                     </div>
@@ -432,7 +392,122 @@
         }
 
         // ==========================================
-        // 4. DIRECT DOWNLOAD PDF ENGINE (CLEAN CORPORATE ORANGE)
+        // 4. VALIDASI WAJIB ISI (KECUALI NOTE)
+        // ==========================================
+        function validateFormBeforeDownload() {
+            const reportDate = document.getElementById('reportDate');
+            if (!reportDate.value) {
+                alert('Tanggal Pelaksanaan / Laporan wajib diisi!');
+                reportDate.focus();
+                return false;
+            }
+
+            const picRows = document.querySelectorAll('#picContainer .pic-row');
+            if (picRows.length === 0) {
+                alert('Minimal 1 PIC Technical wajib dipilih!');
+                return false;
+            }
+            for (let i = 0; i < picRows.length; i++) {
+                const sel = picRows[i].querySelector('.pic-select').value;
+                const customInput = picRows[i].querySelector('.pic-custom');
+                if (sel === '__custom__' && !customInput.value.trim()) {
+                    alert(`Nama PIC #${i + 1} wajib diisi!`);
+                    customInput.focus();
+                    return false;
+                }
+            }
+
+            const typeSel = document.getElementById('actType');
+            const typeOther = document.getElementById('actTypeOther');
+            if (typeSel.value === 'Other' && !typeOther.value.trim()) {
+                alert('Kategori Pekerjaan (Other) wajib diisi!');
+                typeOther.focus();
+                return false;
+            }
+
+            const actStatus = document.getElementById('actStatus');
+            const actReason = document.getElementById('actReason');
+            if (actStatus.value === 'Pending' && !actReason.value.trim()) {
+                alert('Reason (Alasan Pending) wajib diisi karena status Pending!');
+                actReason.focus();
+                return false;
+            }
+
+            const actDate = document.getElementById('actDate');
+            if (!actDate.value) {
+                alert('Tanggal kegiatan wajib diisi!');
+                actDate.focus();
+                return false;
+            }
+
+            const actDesc = document.getElementById('actDesc');
+            if (!actDesc.value.trim()) {
+                alert('Deskripsi Pekerjaan wajib diisi!');
+                actDesc.focus();
+                return false;
+            }
+
+            if (docPhotos.length === 0) {
+                alert('Dokumentasi Foto wajib diupload minimal 1 foto!');
+                document.getElementById('docImagesInput').click();
+                return false;
+            }
+
+            for (let i = 0; i < docPhotos.length; i++) {
+                if (!docPhotos[i].mark || !docPhotos[i].mark.trim()) {
+                    alert(`Field "Mark" pada Foto #${i + 1} wajib diisi!`);
+                    const markEl = document.getElementById(`photo-mark-${i}`);
+                    if (markEl) markEl.focus();
+                    return false;
+                }
+                if (!docPhotos[i].tikor || !docPhotos[i].tikor.trim()) {
+                    alert(`Field "Tikor (Titik Koordinat)" pada Foto #${i + 1} wajib diisi!`);
+                    const tikorEl = document.getElementById(`photo-tikor-${i}`);
+                    if (tikorEl) tikorEl.focus();
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // ==========================================
+        // 5. AUTO SYNC TO GOOGLE SHEETS (WEBHOOK)
+        // ==========================================
+        async function syncReportToGSheet(payload) {
+            const statusMsg = document.getElementById('syncStatusMsg');
+            if (!GSHEET_WEBHOOK_URL || GSHEET_WEBHOOK_URL === "PASTE_URL_WEB_APP_APPS_SCRIPT_DISINI") {
+                console.warn("URL Google Apps Script belum diatur.");
+                return;
+            }
+
+            try {
+                statusMsg.classList.remove('hidden', 'text-green-600', 'text-red-600');
+                statusMsg.classList.add('text-gray-500');
+                statusMsg.textContent = "Menyinkronkan data laporan ke Google Sheets...";
+
+                await fetch(GSHEET_WEBHOOK_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                statusMsg.classList.remove('text-gray-500');
+                statusMsg.classList.add('text-green-600');
+                statusMsg.textContent = "✓ Data laporan berhasil terkirim ke Google Sheets.";
+            } catch (err) {
+                console.error("Gagal sync ke GSheet:", err);
+                statusMsg.classList.remove('text-gray-500');
+                statusMsg.classList.add('text-red-600');
+                statusMsg.textContent = "⚠ PDF ter-download, namun gagal menyinkronkan ke Google Sheets.";
+            }
+        }
+
+        // ==========================================
+        // 6. DIRECT DOWNLOAD PDF ENGINE (CLEAN CORPORATE ORANGE)
         // ==========================================
         function loadImageAsDataUrl(url) {
             return new Promise((resolve) => {
@@ -496,12 +571,42 @@
         }
 
         async function downloadDirectPdf() {
+            if (!validateFormBeforeDownload()) {
+                return;
+            }
+
             const btn = document.getElementById('downloadPdfBtn');
             const btnText = document.getElementById('downloadBtnText');
             btn.disabled = true;
-            btnText.textContent = 'Sedang menyusun & mendownload PDF...';
+            btnText.textContent = 'Sedang menyusun PDF & Sync GSheet...';
 
             try {
+                const reportDateRaw = document.getElementById('reportDate').value;
+                const reportDateText = formatIndoDateLong(reportDateRaw);
+                const pics = getSelectedPics();
+                const picSentence = formatPicSentence(pics);
+                const picJoinedForSheet = pics.join(', ');
+
+                // Kumpulkan data kegiatan tunggal
+                const desc = document.getElementById('actDesc').value.trim();
+                const typeSel = document.getElementById('actType').value;
+                const typeOther = document.getElementById('actTypeOther').value.trim();
+                const typeFinal = typeSel === 'Other' ? typeOther : typeSel;
+                const status = document.getElementById('actStatus').value;
+                const reason = status === 'Pending' ? document.getElementById('actReason').value.trim() : '-';
+                const dateVal = formatSlashDate(document.getElementById('actDate').value);
+
+                // Kirim data ke Google Sheets (background sync sambil generate PDF)
+                const sheetPayload = {
+                    picTechnical: picJoinedForSheet,
+                    kategoriPekerjaan: typeFinal,
+                    deskripsiPekerjaan: desc,
+                    status: status,
+                    reason: reason || '-',
+                    tanggalKegiatan: dateVal
+                };
+                syncReportToGSheet(sheetPayload);
+
                 const { jsPDF } = window.jspdf;
                 const pdf = new jsPDF({
                     orientation: 'portrait',
@@ -569,51 +674,22 @@
 
                 applyHeaderFooterToCurrentPage();
 
-                const reportDateRaw = document.getElementById('reportDate').value;
-                const reportDateText = formatIndoDateLong(reportDateRaw);
-                const reportTitle = document.getElementById('reportTitle').value.trim();
-                const pics = getSelectedPics();
-                const picSentence = formatPicSentence(pics);
+                const reasonDisplay = status === 'Pending' ? document.getElementById('actReason').value.trim() : '';
+                const statusBadge = status === 'Pending'
+                    ? `<div style="text-align:center;"><svg width="64" height="22" viewBox="0 0 64 22" style="display:inline-block; vertical-align:middle;"><rect x="0" y="0" width="64" height="22" rx="4" fill="#fef3c7"/><text x="32" y="12" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#b45309" text-anchor="middle" dominant-baseline="middle">Pending</text></svg></div>${reasonDisplay ? `<div style="font-size:10.5px; color:#b45309; margin-top:4px; line-height:1.3;">${escapeHtml(reasonDisplay)}</div>` : ''}`
+                    : `<div style="text-align:center;"><svg width="52" height="22" viewBox="0 0 52 22" style="display:inline-block; vertical-align:middle;"><rect x="0" y="0" width="52" height="22" rx="4" fill="#dcfce7"/><text x="26" y="12" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle" dominant-baseline="middle">Done</text></svg></div>`;
 
-                // Kumpulkan data kegiatan
-                const activityCards = document.querySelectorAll('#activitiesContainer .activity-card');
-                const activities = [];
-                activityCards.forEach(card => {
-                    const desc = card.querySelector('.act-desc').value.trim();
-                    const typeSel = card.querySelector('.act-type').value;
-                    const typeOther = card.querySelector('.act-type-other').value.trim();
-                    const typeFinal = typeSel === 'Other' ? (typeOther || 'Other') : typeSel;
-                    const status = card.querySelector('.act-status').value;
-                    const reason = card.querySelector('.act-reason').value.trim();
-                    const dateVal = formatSlashDate(card.querySelector('.act-date').value);
+                const activityRowsHtml = `
+                    <tr style="background:#ffffff;">
+                        <td style="border:1px solid #cbd5e1; padding:0 8px 14px 8px; text-align:center; width:38px; font-weight:600; color:#334155; vertical-align:middle; line-height:1.1;">1</td>
+                        <td style="border:1px solid #cbd5e1; padding:0 8px 14px 8px; text-align:center; width:130px; color:#334155; vertical-align:middle; line-height:1.1;">${escapeHtml(typeFinal)}</td>
+                        <td style="border:1px solid #cbd5e1; padding:0 8px 14px 8px; color:#0f172a; vertical-align:middle; line-height:1.25;">${escapeHtml(desc)}</td>
+                        <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:center; width:125px; vertical-align:middle;">${statusBadge}</td>
+                        <td style="border:1px solid #cbd5e1; padding:0 8px 14px 8px; text-align:center; width:92px; color:#334155; vertical-align:middle; line-height:1.1;">${escapeHtml(dateVal)}</td>
+                    </tr>
+                `;
 
-                    activities.push({
-                        desc: desc || '-',
-                        type: typeFinal,
-                        status: status,
-                        reason: reason,
-                        date: dateVal
-                    });
-                });
-
-                const activityRowsHtml = activities.map((act, i) => {
-                    const rowBg = i % 2 === 1 ? '#fffaf5' : '#ffffff';
-                    const statusBadge = act.status === 'Pending'
-                        ? `<div style="text-align:center;"><svg width="64" height="22" viewBox="0 0 64 22" style="display:inline-block; vertical-align:middle;"><rect x="0" y="0" width="64" height="22" rx="4" fill="#fef3c7"/><text x="32" y="12" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#b45309" text-anchor="middle" dominant-baseline="middle">Pending</text></svg></div>${act.reason ? `<div style="font-size:10.5px; color:#b45309; margin-top:4px; line-height:1.3;">${escapeHtml(act.reason)}</div>` : ''}`
-                        : `<div style="text-align:center;"><svg width="52" height="22" viewBox="0 0 52 22" style="display:inline-block; vertical-align:middle;"><rect x="0" y="0" width="52" height="22" rx="4" fill="#dcfce7"/><text x="26" y="12" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#15803d" text-anchor="middle" dominant-baseline="middle">Done</text></svg></div>`;
-
-                    return `
-                        <tr style="background:${rowBg};">
-                            <td style="border:1px solid #cbd5e1; padding:0 8px 14px 8px; text-align:center; width:38px; font-weight:600; color:#334155; vertical-align:middle; line-height:1.1;">${i + 1}</td>
-                            <td style="border:1px solid #cbd5e1; padding:0 8px 14px 8px; color:#0f172a; vertical-align:middle; line-height:1.25;">${escapeHtml(act.desc)}</td>
-                            <td style="border:1px solid #cbd5e1; padding:0 8px 14px 8px; text-align:center; width:115px; color:#334155; vertical-align:middle; line-height:1.1;">${escapeHtml(act.type)}</td>
-                            <td style="border:1px solid #cbd5e1; padding:6px 8px; text-align:center; width:130px; vertical-align:middle;">${statusBadge}</td>
-                            <td style="border:1px solid #cbd5e1; padding:0 8px 14px 8px; text-align:center; width:92px; color:#334155; vertical-align:middle; line-height:1.1;">${escapeHtml(act.date)}</td>
-                        </tr>
-                    `;
-                }).join('');
-
-                // BLOK 1: Title Bar Aksen Oranye (Tanpa subtext Tanggal Pelaksanaan) + Kalimat Pembuka + Tabel Kegiatan
+                // BLOK 1: Title Bar Aksen Oranye + Kalimat Pembuka + Tabel Kegiatan
                 const introAndActivityHtml = `
                     <div style="margin-bottom:14px;">
                         <svg width="420" height="22" viewBox="0 0 420 22" style="display:block;">
@@ -633,9 +709,9 @@
                         <thead>
                             <tr>
                                 <th style="background:#f97316; color:#ffffff; border:1px solid #ea580c; padding:4px 8px 12px 8px; text-align:center; width:38px; font-weight:700; line-height:1;">No</th>
-                                <th style="background:#f97316; color:#ffffff; border:1px solid #ea580c; padding:4px 8px 12px 8px; text-align:left; font-weight:700; line-height:1;">Kegiatan</th>
-                                <th style="background:#f97316; color:#ffffff; border:1px solid #ea580c; padding:4px 8px 12px 8px; text-align:center; width:115px; font-weight:700; line-height:1;">Jenis Kegiatan</th>
-                                <th style="background:#f97316; color:#ffffff; border:1px solid #ea580c; padding:4px 8px 12px 8px; text-align:center; width:130px; font-weight:700; line-height:1;">Status</th>
+                                <th style="background:#f97316; color:#ffffff; border:1px solid #ea580c; padding:4px 8px 12px 8px; text-align:center; width:130px; font-weight:700; line-height:1;">Kategori Pekerjaan</th>
+                                <th style="background:#f97316; color:#ffffff; border:1px solid #ea580c; padding:4px 8px 12px 8px; text-align:center; font-weight:700; line-height:1;">Deskripsi Pekerjaan</th>
+                                <th style="background:#f97316; color:#ffffff; border:1px solid #ea580c; padding:4px 8px 12px 8px; text-align:center; width:125px; font-weight:700; line-height:1;">Status</th>
                                 <th style="background:#f97316; color:#ffffff; border:1px solid #ea580c; padding:4px 8px 12px 8px; text-align:center; width:92px; font-weight:700; line-height:1;">Tanggal</th>
                             </tr>
                         </thead>
@@ -646,7 +722,7 @@
                 `;
                 await appendBlockToPdf(introAndActivityHtml, 6);
 
-                // BLOK 2: Header Bagian Dokumentasi (Tanpa subtext Note)
+                // BLOK 2: Header Bagian Dokumentasi
                 const totalBadgeWidth = docPhotos.length >= 10 ? 94 : 86;
                 const docHeaderHtml = `
                     <table style="width:100%; border-collapse:collapse; margin-bottom:8px;">
@@ -667,110 +743,108 @@
                             </td>
                         </tr>
                     </table>
-                    ${docPhotos.length === 0 ? `<p style="font-size:12px; font-style:italic; color:#64748b;">(Tidak ada foto dokumentasi dilampirkan)</p>` : ''}
                 `;
                 await appendBlockToPdf(docHeaderHtml, 2);
 
-                // BLOK 3: Render Dokumentasi Foto per Baris (2 Kolom rapi dengan angka saja center & aksen oranye)
-                if (docPhotos.length > 0) {
-                    for (let i = 0; i < docPhotos.length; i += 2) {
-                        const p1 = docPhotos[i];
-                        const p2 = docPhotos[i + 1];
+                // BLOK 3: Render Dokumentasi Foto per Baris (2 Kolom rapi)
+                for (let i = 0; i < docPhotos.length; i += 2) {
+                    const p1 = docPhotos[i];
+                    const p2 = docPhotos[i + 1];
 
-                        const buildCellHtml = (p, photoNum) => {
-                            if (!p) {
-                                return `<td style="width:50%; padding:4px; vertical-align:top;"></td>`;
-                            }
-                            return `
-                                <td style="width:50%; padding:4px; vertical-align:top;">
-                                    <div style="border:1px solid #cbd5e1; border-top:3px solid #f97316; border-radius:6px; overflow:hidden; background:#ffffff;">
-                                        <!-- Header Kartu Foto: Angka Saja Center -->
-                                        <div style="background:#fff7ed; border-bottom:1px solid #fed7aa; padding:6px 10px; text-align:center;">
-                                            <svg width="28" height="22" viewBox="0 0 28 22" style="display:inline-block; vertical-align:middle;">
-                                                <rect x="0" y="0" width="28" height="22" rx="4" fill="#f97316"/>
-                                                <text x="14" y="12" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${photoNum}</text>
-                                            </svg>
-                                        </div>
-
-                                        <!-- Area Foto -->
-                                        <div style="width:100%; height:220px; display:flex; align-items:center; justify-content:center; background:#f8fafc; padding:6px; box-sizing:border-box;">
-                                            <img src="${p.src}" style="max-width:100%; max-height:208px; object-fit:contain; border-radius:3px;">
-                                        </div>
-
-                                        <!-- Metadata Tabel Bergaris Rapi -->
-                                        <div style="border-top:1px solid #e2e8f0; background:#ffffff;">
-                                            <table style="width:100%; border-collapse:collapse; font-size:11px; color:#1e293b;">
-                                                <tr>
-                                                    <td style="width:54px; padding:0 7px 13px 7px; border-right:1px solid #cbd5e1; border-bottom:1px solid #cbd5e1; background:#fff7ed; font-weight:700; color:#ea580c; vertical-align:middle; line-height:1.1;">Mark</td>
-                                                    <td style="padding:0 8px 13px 8px; border-bottom:1px solid #cbd5e1; vertical-align:middle; word-break:break-word; line-height:1.2;">${escapeHtml(p.mark || '-')}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="width:54px; padding:0 7px 13px 7px; border-right:1px solid #cbd5e1; border-bottom:1px solid #cbd5e1; background:#fff7ed; font-weight:700; color:#ea580c; vertical-align:middle; line-height:1.1;">Tikor</td>
-                                                    <td style="padding:0 8px 13px 8px; border-bottom:1px solid #cbd5e1; vertical-align:middle; word-break:break-word; line-height:1.2;">${escapeHtml(p.tikor || '-')}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="width:54px; padding:0 7px 13px 7px; border-right:1px solid #cbd5e1; background:#fff7ed; font-weight:700; color:#ea580c; vertical-align:middle; line-height:1.1;">Note</td>
-                                                    <td style="padding:0 8px 13px 8px; vertical-align:middle; word-break:break-word; line-height:1.2;">${escapeHtml(p.note || '-')}</td>
-                                                </tr>
-                                            </table>
-                                        </div>
+                    const buildCellHtml = (p, photoNum) => {
+                        if (!p) {
+                            return `<td style="width:50%; padding:4px; vertical-align:top;"></td>`;
+                        }
+                        return `
+                            <td style="width:50%; padding:4px; vertical-align:top;">
+                                <div style="border:1px solid #cbd5e1; border-top:3px solid #f97316; border-radius:6px; overflow:hidden; background:#ffffff;">
+                                    <!-- Header Kartu Foto: Angka Saja Center -->
+                                    <div style="background:#fff7ed; border-bottom:1px solid #fed7aa; padding:6px 10px; text-align:center;">
+                                        <svg width="28" height="22" viewBox="0 0 28 22" style="display:inline-block; vertical-align:middle;">
+                                            <rect x="0" y="0" width="28" height="22" rx="4" fill="#f97316"/>
+                                            <text x="14" y="12" font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${photoNum}</text>
+                                        </svg>
                                     </div>
-                                </td>
-                            `;
-                        };
 
-                        const rowHtml = `
-                            <table style="width:100%; border-collapse:collapse; table-layout:fixed; margin:0 -4px;">
-                                <tr>
-                                    ${buildCellHtml(p1, i + 1)}
-                                    ${buildCellHtml(p2, i + 2)}
-                                </tr>
-                            </table>
+                                    <!-- Area Foto -->
+                                    <div style="width:100%; height:220px; display:flex; align-items:center; justify-content:center; background:#f8fafc; padding:6px; box-sizing:border-box;">
+                                        <img src="${p.src}" style="max-width:100%; max-height:208px; object-fit:contain; border-radius:3px;">
+                                    </div>
+
+                                    <!-- Metadata Tabel Bergaris Rapi -->
+                                    <div style="border-top:1px solid #e2e8f0; background:#ffffff;">
+                                        <table style="width:100%; border-collapse:collapse; font-size:11px; color:#1e293b;">
+                                            <tr>
+                                                <td style="width:54px; padding:0 7px 13px 7px; border-right:1px solid #cbd5e1; border-bottom:1px solid #cbd5e1; background:#fff7ed; font-weight:700; color:#ea580c; vertical-align:middle; line-height:1.1;">Mark</td>
+                                                <td style="padding:0 8px 13px 8px; border-bottom:1px solid #cbd5e1; vertical-align:middle; word-break:break-word; line-height:1.2;">${escapeHtml(p.mark || '-')}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="width:54px; padding:0 7px 13px 7px; border-right:1px solid #cbd5e1; border-bottom:1px solid #cbd5e1; background:#fff7ed; font-weight:700; color:#ea580c; vertical-align:middle; line-height:1.1;">Tikor</td>
+                                                <td style="padding:0 8px 13px 8px; border-bottom:1px solid #cbd5e1; vertical-align:middle; word-break:break-word; line-height:1.2;">${escapeHtml(p.tikor || '-')}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="width:54px; padding:0 7px 13px 7px; border-right:1px solid #cbd5e1; background:#fff7ed; font-weight:700; color:#ea580c; vertical-align:middle; line-height:1.1;">Note</td>
+                                                <td style="padding:0 8px 13px 8px; vertical-align:middle; word-break:break-word; line-height:1.2;">${escapeHtml(p.note || '-')}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </td>
                         `;
-                        await appendBlockToPdf(rowHtml, 1.5);
-                    }
+                    };
 
-                    currentY += 4;
-
-                    // BLOK 4: Tabel Summary Note Dokumentasi Rapi dengan Kolom Nomor Oranye
-                    const summaryHeaderHtml = `
-                        <div style="margin-bottom:6px;">
-                            <svg width="340" height="20" viewBox="0 0 340 20" style="display:block;">
-                                <rect x="0" y="3" width="4" height="14" rx="1" fill="#f97316"/>
-                                <text x="13" y="11" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="800" fill="#0f172a" dominant-baseline="middle">SUMMARY NOTE DOKUMENTASI</text>
-                            </svg>
-                        </div>
-                        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                    const rowHtml = `
+                        <table style="width:100%; border-collapse:collapse; table-layout:fixed; margin:0 -4px;">
                             <tr>
-                                <th style="background:#f97316; color:#ffffff; border:1px solid #ea580c; padding:4px 8px 11px 8px; text-align:center; width:44px; font-weight:700; line-height:1;">No</th>
-                                <th style="background:#f97316; color:#ffffff; border:1px solid #ea580c; padding:4px 10px 11px 10px; text-align:left; font-weight:700; line-height:1;">Keterangan / Note Lapangan</th>
+                                ${buildCellHtml(p1, i + 1)}
+                                ${buildCellHtml(p2, i + 2)}
                             </tr>
                         </table>
                     `;
-                    await appendBlockToPdf(summaryHeaderHtml, 0);
-
-                    for (let i = 0; i < docPhotos.length; i++) {
-                        const p = docPhotos[i];
-                        const rowBg = i % 2 === 1 ? '#fffaf5' : '#ffffff';
-                        const summaryRowHtml = `
-                            <table style="width:100%; border-collapse:collapse; font-size:12px;">
-                                <tr style="background:${rowBg};">
-                                    <td style="border:1px solid #cbd5e1; border-top:none; padding:0 8px 14px 8px; text-align:center; width:44px; font-weight:800; color:#ea580c; vertical-align:middle; line-height:1.1;">
-                                        ${i + 1}
-                                    </td>
-                                    <td style="border:1px solid #cbd5e1; border-top:none; padding:0 10px 14px 10px; color:#1e293b; vertical-align:middle; line-height:1.25;">
-                                        ${escapeHtml(p.note || '-')}
-                                    </td>
-                                </tr>
-                            </table>
-                        `;
-                        await appendBlockToPdf(summaryRowHtml, 0);
-                    }
+                    await appendBlockToPdf(rowHtml, 1.5);
                 }
 
-                // Langsung trigger download file .pdf
-                const fileName = reportTitle
-                    ? `Laporan_Technical_${reportTitle.replace(/[^a-zA-Z0-9-_]+/g, '_')}.pdf`
+                currentY += 4;
+
+                // BLOK 4: Tabel Summary Note Dokumentasi Rapi dengan Kolom Nomor Oranye
+                const summaryHeaderHtml = `
+                    <div style="margin-bottom:6px;">
+                        <svg width="340" height="20" viewBox="0 0 340 20" style="display:block;">
+                            <rect x="0" y="3" width="4" height="14" rx="1" fill="#f97316"/>
+                            <text x="13" y="11" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="800" fill="#0f172a" dominant-baseline="middle">SUMMARY NOTE DOKUMENTASI</text>
+                        </svg>
+                    </div>
+                    <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                        <tr>
+                            <th style="background:#f97316; color:#ffffff; border:1px solid #ea580c; padding:4px 8px 11px 8px; text-align:center; width:44px; font-weight:700; line-height:1;">No</th>
+                            <th style="background:#f97316; color:#ffffff; border:1px solid #ea580c; padding:4px 10px 11px 10px; text-align:left; font-weight:700; line-height:1;">Keterangan / Note Lapangan</th>
+                        </tr>
+                    </table>
+                `;
+                await appendBlockToPdf(summaryHeaderHtml, 0);
+
+                for (let i = 0; i < docPhotos.length; i++) {
+                    const p = docPhotos[i];
+                    const rowBg = i % 2 === 1 ? '#fffaf5' : '#ffffff';
+                    const summaryRowHtml = `
+                        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                            <tr style="background:${rowBg};">
+                                <td style="border:1px solid #cbd5e1; border-top:none; padding:0 8px 14px 8px; text-align:center; width:44px; font-weight:800; color:#ea580c; vertical-align:middle; line-height:1.1;">
+                                    ${i + 1}
+                                </td>
+                                <td style="border:1px solid #cbd5e1; border-top:none; padding:0 10px 14px 10px; color:#1e293b; vertical-align:middle; line-height:1.25;">
+                                    ${escapeHtml(p.note || '-')}
+                                </td>
+                            </tr>
+                        </table>
+                    `;
+                    await appendBlockToPdf(summaryRowHtml, 0);
+                }
+
+                // Nama file otomatis diambil dari Deskripsi Pekerjaan
+                const safeDesc = desc.replace(/[^a-zA-Z0-9-_]+/g, '_').replace(/^_+|_+$/g, '');
+                const fileName = safeDesc
+                    ? `Laporan_Technical_${safeDesc}.pdf`
                     : `Laporan_Technical_${reportDateRaw || 'BLiP'}.pdf`;
 
                 pdf.save(fileName);
@@ -779,15 +853,16 @@
                 alert('Terjadi kendala saat membuat PDF. Pastikan dijalankan via server/GitHub Pages.');
             } finally {
                 btn.disabled = false;
-                btnText.textContent = 'Download Laporan PDF';
+                btnText.textContent = 'Download Laporan PDF & Sync ke GSheet';
             }
         }
 
         // Inisialisasi awal saat halaman dibuka
         document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('reportDate').value = getTodayStr();
+            const today = getTodayStr();
+            document.getElementById('reportDate').value = today;
+            document.getElementById('actDate').value = today;
             addPicRow('Jefri');
-            addActivityRow();
         });
     </script>
 </body>
