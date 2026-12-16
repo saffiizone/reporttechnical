@@ -578,7 +578,7 @@
             const btn = document.getElementById('downloadPdfBtn');
             const btnText = document.getElementById('downloadBtnText');
             btn.disabled = true;
-            btnText.textContent = 'Sedang menyusun PDF & Sync GSheet...';
+            btnText.textContent = 'Downloading & Synchronising...';
 
             try {
                 const reportDateRaw = document.getElementById('reportDate').value;
@@ -853,7 +853,7 @@
                 alert('Terjadi kendala saat membuat PDF. Pastikan dijalankan via server/GitHub Pages.');
             } finally {
                 btn.disabled = false;
-                btnText.textContent = 'Download Laporan PDF & Sync ke GSheet';
+                btnText.textContent = 'Download Laporan PDF';
             }
         }
 
